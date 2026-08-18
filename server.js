@@ -4,6 +4,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { sendResetEmail } = require('./mailer');
 
 // ---------- Load config ----------
 const CONFIG_PATH = path.join(__dirname, 'config.json');
@@ -99,6 +100,48 @@ app.get('/api/session', (req, res) => {
     authed: !!(req.session && req.session.username),
     username: req.session ? req.session.username : null
   });
+});
+
+// ---------- Password reset ----------
+const resetTokens = new Map(); // token -> { username, expiry }
+
+app.post('/api/forgot-password', async (req, res) => {
+  // Always respond generically so callers can't enumerate valid usernames
+  const genericOk = () => res.json({ ok: true });
+
+  const user = findUser((req.body.username || '').trim());
+  if (!user || !user.email) return genericOk();
+
+  const token = crypto.randomBytes(32).toString('hex');
+  resetTokens.set(token, { username: user.username, expiry: Date.now() + 3600 * 1000 });
+
+  const resetLink = `${(config.publicUrl || '').replace(/\/$/, '')}/reset.html?token=${token}`;
+  try {
+    await sendResetEmail(config, user.email, resetLink);
+  } catch (err) {
+    console.error('Failed to send reset email:', err.message);
+  }
+  genericOk();
+});
+
+app.post('/api/reset-password', (req, res) => {
+  const { token, newPassword } = req.body;
+  if (!token || !newPassword) return res.status(400).json({ error: 'Missing token or password.' });
+
+  const entry = resetTokens.get(token);
+  if (!entry) return res.status(400).json({ error: 'Invalid or expired reset link.' });
+  if (Date.now() > entry.expiry) {
+    resetTokens.delete(token);
+    return res.status(400).json({ error: 'Reset link has expired. Please request a new one.' });
+  }
+
+  const user = findUser(entry.username);
+  if (!user) return res.status(400).json({ error: 'User not found.' });
+
+  user.passwordHash = hash(newPassword);
+  resetTokens.delete(token);
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2));
+  res.json({ ok: true });
 });
 
 // ---------- List files/folders ----------

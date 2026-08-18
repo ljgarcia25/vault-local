@@ -51,6 +51,43 @@ document.getElementById('passwordInput').addEventListener('keydown', e => {
   if(e.key === 'Enter') document.getElementById('signInBtn').click();
 });
 
+// ---------- Forgot password ----------
+document.getElementById('forgotLink').onclick = () => {
+  document.querySelector('#loginScreen .login-box').style.display = 'none';
+  document.getElementById('forgotBox').style.display = 'block';
+  document.getElementById('forgotUsername').value = document.getElementById('usernameInput').value;
+  document.getElementById('forgotError').style.display = 'none';
+  document.getElementById('forgotSuccess').style.display = 'none';
+};
+document.getElementById('backToLogin').onclick = () => {
+  document.getElementById('forgotBox').style.display = 'none';
+  document.querySelector('#loginScreen .login-box').style.display = 'block';
+};
+document.getElementById('sendResetBtn').onclick = async () => {
+  const username = document.getElementById('forgotUsername').value.trim();
+  const errEl = document.getElementById('forgotError');
+  const okEl = document.getElementById('forgotSuccess');
+  errEl.style.display = 'none';
+  okEl.style.display = 'none';
+  if(!username){ errEl.textContent = 'Please enter your username.'; errEl.style.display = 'block'; return; }
+  const res = await fetch('/api/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username })
+  });
+  if(res.ok){
+    okEl.textContent = 'If that username is registered, a reset link has been sent to the email on file. Check your inbox.';
+    okEl.style.display = 'block';
+    document.getElementById('sendResetBtn').disabled = true;
+  } else {
+    errEl.textContent = 'Something went wrong. Please try again.';
+    errEl.style.display = 'block';
+  }
+};
+document.getElementById('forgotUsername').addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('sendResetBtn').click();
+});
+
 document.getElementById('signOutBtn').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' });
   showLogin();

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault — Reset password</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-mark">VAULT · LOCAL</div>
+    <div class="login-title" id="pageTitle">Reset password</div>
+
+    <div id="resetForm">
+      <div class="field">
+        <label>New password</label>
+        <input type="password" id="newPassword" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Confirm new password</label>
+        <input type="password" id="confirmPassword" autocomplete="new-password">
+      </div>
+      <button class="btn" id="resetBtn">Set new password</button>
+      <div id="resetError"></div>
+    </div>
+
+    <div id="resetSuccess" style="display:none;">
+      <p style="margin-bottom:20px;line-height:1.5;">Your password has been updated. You can now sign in with your new password.</p>
+      <a href="/" class="btn" style="display:block;text-align:center;text-decoration:none;">Go to sign in</a>
+    </div>
+
+    <div id="resetInvalid" style="display:none;">
+      <p style="color:var(--danger);line-height:1.5;" id="invalidMsg"></p>
+      <a href="/" style="font-size:13px;color:var(--dim);">← Back to sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+
+  const showInvalid = (msg) => {
+    document.getElementById('resetForm').style.display = 'none';
+    document.getElementById('resetInvalid').style.display = 'block';
+    document.getElementById('invalidMsg').textContent = msg;
+  };
+
+  if (!token) {
+    showInvalid('No reset token found. Please use the link from your email.');
+    return;
+  }
+
+  document.getElementById('resetBtn').onclick = async () => {
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const errEl = document.getElementById('resetError');
+    errEl.style.display = 'none';
+
+    if (!newPassword) {
+      errEl.textContent = 'Please enter a new password.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      errEl.textContent = 'Passwords do not match.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const res = await fetch('/api/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, newPassword })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      document.getElementById('resetForm').style.display = 'none';
+      document.getElementById('resetSuccess').style.display = 'block';
+    } else {
+      showInvalid(data.error || 'Something went wrong. Please request a new reset link.');
+    }
+  };
+
+  document.getElementById('confirmPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('resetBtn').click();
+  });
+})();
+</script>
+</body>
+</html>

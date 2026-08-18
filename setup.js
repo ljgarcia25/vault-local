@@ -38,14 +38,27 @@ function hash(text) {
   console.log('\nNow set up your own account (this will be the first user).');
   const username = (await ask('Choose a username (no spaces): ')).trim();
   const password = await ask('Choose a password: ');
+  const email = (await ask('Your email address (for password reset): ')).trim();
   const port = (await ask('Port to run on (press Enter for default 4321): ')).trim() || '4321';
+
+  console.log('\nVault can send password-reset emails via your Gmail account.');
+  console.log('You need a Gmail App Password (not your normal password).');
+  console.log('Generate one at: https://myaccount.google.com/apppasswords\n');
+  const gmailAddress = (await ask('Gmail address to send from: ')).trim();
+  const gmailAppPassword = (await ask('Gmail App Password: ')).trim();
+
+  console.log('\nWhat URL will people use to reach this Vault from outside your machine?');
+  console.log('This is used in password-reset links (e.g. your Tailscale URL).');
+  const publicUrl = (await ask('Public URL (e.g. https://cloudstorage.tail9980e1.ts.net): ')).trim().replace(/\/$/, '');
 
   const config = {
     storagePath: path.resolve(cleanPath),
     port: parseInt(port, 10),
     sessionSecret: crypto.randomBytes(24).toString('hex'),
+    publicUrl,
+    smtp: { gmailAddress, gmailAppPassword },
     users: [
-      { username, passwordHash: hash(password.trim()) }
+      { username, email, passwordHash: hash(password.trim()) }
     ]
   };
 

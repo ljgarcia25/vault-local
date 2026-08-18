@@ -37,8 +37,9 @@ function hash(text) {
   }
 
   const password = await ask('Password for this user: ');
+  const email = (await ask('Email address for this user (for password reset): ')).trim();
 
-  config.users.push({ username, passwordHash: hash(password.trim()) });
+  config.users.push({ username, email, passwordHash: hash(password.trim()) });
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2));
   fs.mkdirSync(path.join(config.storagePath, username), { recursive: true });
 
