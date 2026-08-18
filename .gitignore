@@ -1,8 +1,9 @@
 # Dependencies (reinstalled via npm install, no need to track)
 node_modules/
 
-# Your personal config — contains password hashes, don't share this
+# Personal config and backups — contain password hashes/secrets, don't share
 config.json
+backup.json
 
 # OS junk files
 .DS_Store
