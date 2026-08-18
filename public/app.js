@@ -365,3 +365,6 @@ function showToast(msg){
 
 // ---------- Boot ----------
 checkSession();
+fetch('/api/version').then(r => r.json()).then(d => {
+  document.getElementById('versionTag').textContent = d.version;
+}).catch(() => {});

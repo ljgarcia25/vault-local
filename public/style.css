@@ -18,6 +18,7 @@ body{ background:var(--paper); color:var(--ink); font-family:var(--sans); min-he
 .field input:focus{ border-color:var(--rust); }
 .btn{ width:100%; background:var(--rust); color:#fff; border:none; border-radius:6px; padding:12px; font-size:14px; font-weight:600; cursor:pointer; transition:background .15s; }
 .btn:hover{ background:var(--rust-dim); }
+.version-tag{ font-family:var(--mono); font-size:10px; color:var(--dim); margin-left:8px; }
 .remember-row{ margin-bottom:16px; }
 .remember-row label{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); cursor:pointer; user-select:none; }
 .remember-row input[type=checkbox]{ width:15px; height:15px; accent-color:var(--rust); cursor:pointer; }

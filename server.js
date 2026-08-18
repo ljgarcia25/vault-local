@@ -61,6 +61,23 @@ function requireAuth(req, res, next) {
   return res.status(401).json({ error: 'Not signed in' });
 }
 
+// ---------- Git version ----------
+function getGitVersion() {
+  try {
+    const { execSync } = require('child_process');
+    const opts = { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] };
+    const hash = execSync('git rev-parse --short HEAD', opts).toString().trim();
+    const date = execSync('git log -1 --format=%cd --date=short', opts).toString().trim();
+    return `${hash} · ${date}`;
+  } catch {
+    return 'no git info';
+  }
+}
+
+app.get('/api/version', (req, res) => {
+  res.json({ version: getGitVersion() });
+});
+
 // ---------- Auth ----------
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body;
