@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault (Local)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-mark">VAULT · LOCAL</div>
+    <div class="login-title">Sign in</div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="usernameInput" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="passwordInput" autocomplete="current-password">
+    </div>
+    <button class="btn" id="signInBtn">Sign in</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div class="brand-name">Vault <span class="local-tag">local</span></div>
+    </div>
+    <div class="header-right">
+      <span class="storage-meter" id="storageMeter"></span>
+      <span class="whoami" id="whoAmI"></span>
+      <button id="signOutBtn">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search files by name...">
+      <button class="upload-btn ghost" id="selectModeBtn">Select</button>
+      <button class="upload-btn" id="newFolderBtn">+ Folder</button>
+      <button class="upload-btn" id="uploadBtn">↑ Upload</button>
+      <input type="file" id="fileInput" multiple style="display:none">
+    </div>
+
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <div id="uploadProgress"></div>
+
+    <div id="selectionBar" style="display:none;">
+      <span id="selectionCount">0 selected</span>
+      <div class="selection-actions">
+        <button class="upload-btn ghost" id="selectAllBtn">Select all</button>
+        <button class="upload-btn danger" id="deleteSelectedBtn">Delete selected</button>
+        <button class="upload-btn ghost" id="cancelSelectBtn">Cancel</button>
+      </div>
+    </div>
+
+    <div id="dropZone">
+      <div class="file-grid" id="fileGrid"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<div id="viewerOverlay">
+  <button id="viewerClose" title="Close">✕</button>
+  <button id="viewerPrev" class="viewer-nav" title="Previous">‹</button>
+  <img id="viewerImage" src="" alt="">
+  <button id="viewerNext" class="viewer-nav" title="Next">›</button>
+  <div id="viewerCaption"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
