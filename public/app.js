@@ -12,6 +12,13 @@ async function checkSession(){
   if(data.authed){ showApp(data.username); } else { showLogin(); }
 }
 
+// Pre-fill saved username if Remember me was previously checked
+const _saved = localStorage.getItem('vault_username');
+if(_saved){
+  document.getElementById('usernameInput').value = _saved;
+  document.getElementById('rememberMe').checked = true;
+}
+
 document.getElementById('signInBtn').onclick = async () => {
   const username = document.getElementById('usernameInput').value.trim();
   const password = document.getElementById('passwordInput').value;
@@ -24,8 +31,14 @@ document.getElementById('signInBtn').onclick = async () => {
     body: JSON.stringify({ username, password })
   });
   const data = await res.json();
-  if(res.ok){ showApp(data.username); }
-  else {
+  if(res.ok){
+    if(document.getElementById('rememberMe').checked){
+      localStorage.setItem('vault_username', username);
+    } else {
+      localStorage.removeItem('vault_username');
+    }
+    showApp(data.username);
+  } else {
     errEl.textContent = data.error || 'Sign in failed.';
     errEl.style.display = 'block';
   }
