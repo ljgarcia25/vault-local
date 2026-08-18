@@ -26,6 +26,31 @@
     <button class="btn" id="signInBtn">Sign in</button>
     <div id="loginError"></div>
     <button class="forgot-link" id="forgotLink">Forgot password?</button>
+    <button class="forgot-link" id="signupLink">Create account</button>
+  </div>
+
+  <div class="login-box" id="signupBox" style="display:none;">
+    <div class="login-mark">VAULT · LOCAL</div>
+    <div class="login-title">Create account</div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="signupUsername" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="signupPassword" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>Email <span style="font-weight:normal;opacity:.6;">(for password resets)</span></label>
+      <input type="email" id="signupEmail" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Invite code</label>
+      <input type="text" id="signupInviteCode" autocomplete="off">
+    </div>
+    <button class="btn" id="signupBtn">Create account</button>
+    <div id="signupError"></div>
+    <button class="forgot-link" id="backToLoginFromSignup">← Back to sign in</button>
   </div>
 
   <div class="login-box" id="forgotBox" style="display:none;">

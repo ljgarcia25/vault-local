@@ -51,11 +51,16 @@ function hash(text) {
   console.log('This is used in password-reset links (e.g. your Tailscale URL).');
   const publicUrl = (await ask('Public URL (e.g. https://cloudstorage.tail9980e1.ts.net): ')).trim().replace(/\/$/, '');
 
+  console.log('\nSet an invite code that people will need to create an account.');
+  console.log('Share it privately with anyone you want to give access.\n');
+  const inviteCode = (await ask('Invite code: ')).trim();
+
   const config = {
     storagePath: path.resolve(cleanPath),
     port: parseInt(port, 10),
     sessionSecret: crypto.randomBytes(24).toString('hex'),
     publicUrl,
+    inviteCode,
     smtp: { gmailAddress, gmailAppPassword },
     users: [
       { username, email, passwordHash: hash(password.trim()) }

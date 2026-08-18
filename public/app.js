@@ -51,18 +51,63 @@ document.getElementById('passwordInput').addEventListener('keydown', e => {
   if(e.key === 'Enter') document.getElementById('signInBtn').click();
 });
 
+// Helper: show only one panel on the login screen
+function showLoginPanel(id) {
+  ['#loginScreen .login-box', '#signupBox', '#forgotBox'].forEach(sel => {
+    const el = sel.startsWith('#loginScreen')
+      ? document.querySelector(sel)
+      : document.getElementById(sel.slice(1));
+    if(el) el.style.display = 'none';
+  });
+  const target = id === 'main'
+    ? document.querySelector('#loginScreen .login-box')
+    : document.getElementById(id);
+  if(target) target.style.display = 'block';
+}
+
+// ---------- Signup ----------
+document.getElementById('signupLink').onclick = () => {
+  showLoginPanel('signupBox');
+  document.getElementById('signupError').style.display = 'none';
+};
+document.getElementById('backToLoginFromSignup').onclick = () => showLoginPanel('main');
+document.getElementById('signupBtn').onclick = async () => {
+  const username = document.getElementById('signupUsername').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const email    = document.getElementById('signupEmail').value.trim();
+  const inviteCode = document.getElementById('signupInviteCode').value.trim();
+  const errEl = document.getElementById('signupError');
+  errEl.style.display = 'none';
+  if(!username || !password || !inviteCode){
+    errEl.textContent = 'Username, password, and invite code are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const res = await fetch('/api/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password, email, inviteCode })
+  });
+  const data = await res.json();
+  if(res.ok){
+    showApp(data.username);
+  } else {
+    errEl.textContent = data.error || 'Sign up failed.';
+    errEl.style.display = 'block';
+  }
+};
+document.getElementById('signupInviteCode').addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('signupBtn').click();
+});
+
 // ---------- Forgot password ----------
 document.getElementById('forgotLink').onclick = () => {
-  document.querySelector('#loginScreen .login-box').style.display = 'none';
-  document.getElementById('forgotBox').style.display = 'block';
+  showLoginPanel('forgotBox');
   document.getElementById('forgotUsername').value = document.getElementById('usernameInput').value;
   document.getElementById('forgotError').style.display = 'none';
   document.getElementById('forgotSuccess').style.display = 'none';
 };
-document.getElementById('backToLogin').onclick = () => {
-  document.getElementById('forgotBox').style.display = 'none';
-  document.querySelector('#loginScreen .login-box').style.display = 'block';
-};
+document.getElementById('backToLogin').onclick = () => showLoginPanel('main');
 document.getElementById('sendResetBtn').onclick = async () => {
   const username = document.getElementById('forgotUsername').value.trim();
   const errEl = document.getElementById('forgotError');
@@ -102,6 +147,7 @@ function showApp(username){
 function showLogin(){
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('app').style.display = 'none';
+  showLoginPanel('main');
 }
 
 // ---------- File browsing ----------

@@ -102,6 +102,34 @@ app.get('/api/session', (req, res) => {
   });
 });
 
+// ---------- Signup ----------
+app.post('/api/signup', (req, res) => {
+  const { username, password, email, inviteCode } = req.body;
+
+  if (!config.inviteCode || inviteCode !== config.inviteCode) {
+    return res.status(403).json({ error: 'Invalid invite code.' });
+  }
+
+  const trimmedUsername = (username || '').trim();
+  if (!trimmedUsername || /\s/.test(trimmedUsername)) {
+    return res.status(400).json({ error: 'Username cannot be empty or contain spaces.' });
+  }
+  if (!password) {
+    return res.status(400).json({ error: 'Password cannot be empty.' });
+  }
+  if (findUser(trimmedUsername)) {
+    return res.status(409).json({ error: 'That username is already taken.' });
+  }
+
+  const newUser = { username: trimmedUsername, email: (email || '').trim(), passwordHash: hash(password) };
+  config.users.push(newUser);
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2));
+  fs.mkdirSync(userRoot(trimmedUsername), { recursive: true });
+
+  req.session.username = trimmedUsername;
+  res.json({ ok: true, username: trimmedUsername });
+});
+
 // ---------- Password reset ----------
 const resetTokens = new Map(); // token -> { username, expiry }
 
