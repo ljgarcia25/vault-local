@@ -1,0 +1,9 @@
+# Dependencies (reinstalled via npm install, no need to track)
+node_modules/
+
+# Your personal config — contains password hashes, don't share this
+config.json
+
+# OS junk files
+.DS_Store
+Thumbs.db

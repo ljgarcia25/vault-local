@@ -1,0 +1,11 @@
+{
+  "storagePath": "F:\\VaultStorage",
+  "port": 4321,
+  "sessionSecret": "cdd7e099e48cab4f89dcb033baaa2b30f8570e49359870cf",
+  "users": [
+    {
+      "username": "lggarcia",
+      "passwordHash": "c23a6705bdff0a98b105711dc4b9964f5d82f3a5d5c4afe13a2795ef4155cabe"
+    }
+  ]
+}
